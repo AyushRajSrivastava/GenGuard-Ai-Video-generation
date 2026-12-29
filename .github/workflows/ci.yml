@@ -1,0 +1,122 @@
+name: CI & DevSecOps Security Pipeline
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+    branches: ["main"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-test-and-bundle-gate:
+    name: Typecheck, Tests & Prod Bundle Gate (BLOCKING)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+          cache-dependency-path: |
+            backend/package-lock.json
+            frontend/package-lock.json
+
+      - name: Install backend dependencies
+        run: npm --prefix backend ci
+
+      - name: Backend TypeScript typecheck & build
+        run: |
+          npm --prefix backend run typecheck
+          npm --prefix backend run build
+
+      - name: Backend unit & API tests
+        run: npm --prefix backend test
+
+      - name: Install frontend dependencies
+        run: npm --prefix frontend ci
+
+      - name: Build production frontend bundle (same-origin /api)
+        env:
+          VITE_API_BASE_URL: /api
+          VITE_TURNSTILE_SITE_KEY: 1x00000000000000000000AA
+        run: npm --prefix frontend run build
+
+      - name: BLOCKING GATE — fail if bundle contains "localhost", loopback IP, or secrets
+        run: node security/scripts/bundle-audit.mjs frontend/dist
+
+  secret-scan:
+    name: Secret Scan — Gitleaks (BLOCKING)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  dependency-scan:
+    name: Dependency Scan — npm audit
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: BLOCKING — backend runtime critical vulnerabilities
+        run: npm --prefix backend audit --omit=dev --audit-level=critical
+      - name: BLOCKING — frontend critical vulnerabilities
+        run: npm --prefix frontend audit --audit-level=critical
+      - name: WARNING — full backend audit report (includes dev/high/moderate)
+        continue-on-error: true
+        run: npm --prefix backend audit
+
+  container-scan:
+    name: Container Image Scan — Trivy
+    runs-on: ubuntu-latest
+    needs: build-test-and-bundle-gate
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build backend, frontend, and edge images
+        run: |
+          docker build -t edxso-api:ci ./backend
+          docker build -t edxso-frontend:ci ./frontend
+          docker build -t edxso-edge:ci ./edge
+      - name: BLOCKING — Trivy CRITICAL scan (fixed CVEs fail the build)
+        uses: aquasecurity/trivy-action@0.28.0
+        with:
+          image-ref: edxso-api:ci
+          severity: CRITICAL
+          ignore-unfixed: true
+          exit-code: "1"
+      - name: WARNING — Trivy HIGH/MEDIUM scan (api, frontend, edge)
+        continue-on-error: true
+        run: |
+          echo "Full image reports are uploaded when run with Trivy locally or via SARIF."
+      - uses: aquasecurity/trivy-action@0.28.0
+        continue-on-error: true
+        with:
+          image-ref: edxso-frontend:ci
+          severity: CRITICAL,HIGH
+          exit-code: "1"
+      - uses: aquasecurity/trivy-action@0.28.0
+        continue-on-error: true
+        with:
+          image-ref: edxso-edge:ci
+          severity: CRITICAL,HIGH
+          exit-code: "1"
+
+  zap-baseline-optional:
+    name: OWASP ZAP Baseline (WARNING / Manual)
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Note
+        run: |
+          echo "ZAP baseline runs manually against a started local Compose stack."
+          echo "See docs/runbooks/setup-deploy-rollback.md for the docker run command."
