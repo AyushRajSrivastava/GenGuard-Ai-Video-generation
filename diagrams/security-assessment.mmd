@@ -1,0 +1,22 @@
+flowchart TB
+  subgraph High["Fixed / High Priority Findings"]
+    F1["F-001 (High): Missing job ownership check<br/>Status: FIXED &amp; RETESTED (200 -> 404)"]
+    F2["F-002 (Med-High): No login rate limit<br/>Status: FIXED &amp; RETESTED (401x6 -> 401+429x5)"]
+    F3["F-003 (High, runtime dep): zod &lt;4.6.6<br/>Status: OPEN (Mitigated by 64kb body cap)"]
+  end
+
+  subgraph DevMod["Dev / Moderate Findings"]
+    F4["F-004 (Critical, dev-only): tinypool via vitest<br/>Status: OPEN (Excluded from prod image)"]
+    F5["F-005 (Mod, runtime trans.): cron-parser / semver<br/>Status: OPEN (No user cron/semver input)"]
+  end
+
+  subgraph Clean["Verified Clean"]
+    F6["F-006: Prod bundle audit (0 localhost / secrets)"]
+    F7["F-007: Frontend npm audit (0 vulnerabilities)"]
+  end
+
+  subgraph Pending["Pending Live Docker / CI Verification"]
+    F8["F-008: Live Postgres FORCE RLS SQL audit"]
+    F9["F-009: ModSecurity CRS 403 &amp; scraping 429"]
+    F10["F-010: Gitleaks &amp; Trivy CI/Docker runs"]
+  end
