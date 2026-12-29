@@ -211,11 +211,11 @@ export function createPgJobRepository(apiPool: Pool, workerPool: Pool): JobRepos
     },
 
     async getJobById(ctx, jobId) {
-      // INTENTIONAL VULNERABILITY (labelled demo commit — DO NOT DEPLOY):
-      // Missing app-layer ownership predicate (`AND user_id = $2`).
-      // On live PostgreSQL, FORCE RLS (`jobs_api_select`) is expected to block cross-user reads anyway.
       const res = await withUserTx(apiPool, ctx, (client) =>
-        client.query("SELECT * FROM jobs WHERE id = $1 LIMIT 1", [jobId])
+        client.query("SELECT * FROM jobs WHERE id = $1 AND user_id = $2 LIMIT 1", [
+          jobId,
+          ctx.userId
+        ])
       );
       return res.rowCount ? mapJob(res.rows[0]) : null;
     },

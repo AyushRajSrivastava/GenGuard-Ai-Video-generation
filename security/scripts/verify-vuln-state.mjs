@@ -26,7 +26,8 @@ const label = process.argv[2] || "snapshot";
 // Read whether jobRepository.js contains the ownership check in the current commit
 import { readFile } from "node:fs/promises";
 const repoSrc = await readFile(new URL("../../backend/dist/repositories/jobRepository.js", import.meta.url), "utf8");
-const hasAppOwnershipCheck = repoSrc.includes("WHERE id = $1 AND user_id = $2");
+const getJobByIdBlock = repoSrc.split("async getJobById(")[1]?.split("async listJobs(")[0] ?? "";
+const hasAppOwnershipCheck = getJobByIdBlock.includes("WHERE id = $1 AND user_id = $2");
 
 const config = loadConfig({
   NODE_ENV: "test",

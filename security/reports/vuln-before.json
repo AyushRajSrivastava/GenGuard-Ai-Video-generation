@@ -1,0 +1,16 @@
+﻿{
+  "snapshot": "before-fix",
+  "recordedAt": "2026-12-29T18:23:27.586Z",
+  "harnessNote": "In-memory Express HTTP run (no PostgreSQL FORCE RLS active in this harness)",
+  "jobOwnershipCheckPresentInCompiledCode": false,
+  "vuln1_bobReadingAliceJobStatus": 200,
+  "vuln2_loginRateLimitMaxConfigured": 3,
+  "vuln2_sixLoginAttemptStatuses": [
+    401,
+    401,
+    401,
+    401,
+    401,
+    401
+  ]
+}

@@ -39,9 +39,7 @@ export function createAuthRouter(
     }
   });
 
-  // INTENTIONAL VULNERABILITY (labelled demo commit — DO NOT DEPLOY):
-  // loginLimiter intentionally omitted from POST /login.
-  router.post("/login", async (req, res, next) => {
+  router.post("/login", loginLimiter, async (req, res, next) => {
     try {
       const parsed = loginSchema.safeParse(req.body);
       if (!parsed.success) {
