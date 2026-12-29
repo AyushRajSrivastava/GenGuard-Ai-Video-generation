@@ -1,0 +1,41 @@
+# Environment & secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+secrets/
+
+# Assignment documents (must not be committed per AGENTS.md)
+docs/assignment.pdf
+docs/spec.md
+
+# Dependencies & builds
+node_modules/
+**/node_modules/
+dist/
+**/dist/
+build/
+**/build/
+coverage/
+**/coverage/
+*.tsbuildinfo
+
+# Logs & temporary files
+*.log
+logs/
+.tmp/
+tmp/
+artifacts-data/
+pgdata/
+redisdata/
+
+# Load test / scan temporary dumps (keep curated reports)
+load-tests/*.json
+security/reports/tmp/
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
