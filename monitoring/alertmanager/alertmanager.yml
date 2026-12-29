@@ -1,0 +1,14 @@
+route:
+  group_by: ["alertname", "severity"]
+  group_wait: 10s
+  group_interval: 30s
+  repeat_interval: 1h
+  receiver: "local-log-webhook"
+
+receivers:
+  # Default local receiver keeps everything free and self-contained.
+  # Replace with a Slack/Discord/email webhook only using environment secrets if desired.
+  - name: "local-log-webhook"
+    webhook_configs:
+      - url: "http://127.0.0.1:9093/api/v2/alerts"
+        send_resolved: true
