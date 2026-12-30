@@ -31,7 +31,7 @@
       "type": "stat",
       "title": "Worker Health (1=UP, 0=DOWN)",
       "gridPos": { "h": 4, "w": 6, "x": 6, "y": 0 },
-      "targets": [{ "expr": "worker_up", "refId": "A" }],
+      "targets": [{ "expr": "worker_up{service=\"worker\"}", "refId": "A" }],
       "fieldConfig": {
         "defaults": {
           "thresholds": {
@@ -49,7 +49,7 @@
       "type": "stat",
       "title": "Waiting Queue Length",
       "gridPos": { "h": 4, "w": 6, "x": 12, "y": 0 },
-      "targets": [{ "expr": "job_queue_length{state=\"waiting\"}", "refId": "A" }]
+      "targets": [{ "expr": "job_queue_length{service=\"api\",state=\"waiting\"}", "refId": "A" }]
     },
     {
       "id": 4,
@@ -82,7 +82,7 @@
       "title": "BullMQ Queue Length by State",
       "gridPos": { "h": 7, "w": 12, "x": 0, "y": 11 },
       "targets": [
-        { "expr": "job_queue_length", "legendFormat": "{{state}}", "refId": "A" }
+        { "expr": "job_queue_length{service=\"api\"}", "legendFormat": "{{state}}", "refId": "A" }
       ]
     },
     {
@@ -91,8 +91,8 @@
       "title": "Job Completions vs Failures (rate/m)",
       "gridPos": { "h": 7, "w": 12, "x": 12, "y": 11 },
       "targets": [
-        { "expr": "rate(jobs_completed_total[5m]) * 60", "legendFormat": "completed/min", "refId": "A" },
-        { "expr": "rate(jobs_failed_total[5m]) * 60", "legendFormat": "failed/min", "refId": "A" }
+        { "expr": "rate(jobs_completed_total{service=\"worker\"}[5m]) * 60", "legendFormat": "completed/min", "refId": "A" },
+        { "expr": "rate(jobs_failed_total{service=\"worker\"}[5m]) * 60", "legendFormat": "failed/min", "refId": "B" }
       ]
     },
     {
@@ -111,9 +111,9 @@
       "title": "Credits Reserved / Charged / Released",
       "gridPos": { "h": 7, "w": 12, "x": 12, "y": 18 },
       "targets": [
-        { "expr": "credits_reserved_total", "legendFormat": "reserved", "refId": "A" },
-        { "expr": "credits_charged_total", "legendFormat": "charged", "refId": "B" },
-        { "expr": "credits_released_total", "legendFormat": "released", "refId": "C" }
+        { "expr": "credits_reserved_total{service=\"api\"}", "legendFormat": "reserved", "refId": "A" },
+        { "expr": "credits_charged_total{service=\"worker\"}", "legendFormat": "charged", "refId": "B" },
+        { "expr": "credits_released_total{service=\"worker\"}", "legendFormat": "released", "refId": "C" }
       ]
     }
   ]

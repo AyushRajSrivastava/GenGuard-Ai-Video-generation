@@ -1,3 +1,4 @@
+import { randomBytes } from "node:crypto";
 import { mkdtemp, rm } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
@@ -37,7 +38,7 @@ async function setup(overrides: Record<string, string> = {}) {
 
   const config = loadConfig({
     NODE_ENV: "test",
-    JWT_SECRET: "test-jwt-secret-at-least-16-chars-long",
+    JWT_SECRET: randomBytes(32).toString("hex"),
     TURNSTILE_MODE: "test-bypass",
     TURNSTILE_REQUIRED: "true",
     INITIAL_USER_CREDITS: "20",

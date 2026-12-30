@@ -1,0 +1,5 @@
+# Historical unit-test dummy JWT_SECRET fixtures (not real credentials).
+# Both files were updated to generate random secrets at test runtime.
+# Do NOT add real secrets or broad path wildcards here.
+e63e44c356fb421a6a66b6c62d66c78e75cbf974:backend/tests/jobs-and-credits.test.ts:generic-api-key:40
+b242bcb22eb807eab916e107488b4d5e9740985d:backend/tests/auth.test.ts:generic-api-key:19

@@ -62,6 +62,7 @@ services:
       MIGRATOR_DB_USER: ${MIGRATOR_DB_USER:-migrator_role}
       MIGRATOR_DB_PASSWORD: ${MIGRATOR_DB_PASSWORD}
       JWT_SECRET: ${JWT_SECRET}
+      TURNSTILE_MODE: verify
       MIGRATIONS_DIR: /migrations
     volumes:
       - ./database/migrations:/migrations:ro
@@ -83,6 +84,7 @@ services:
       API_DB_USER: ${API_DB_USER:-api_role}
       API_DB_PASSWORD: ${API_DB_PASSWORD}
       JWT_SECRET: ${JWT_SECRET}
+      TURNSTILE_MODE: verify
       INITIAL_USER_CREDITS: ${INITIAL_USER_CREDITS:-100}
       DEMO_USER_A_EMAIL: ${DEMO_USER_A_EMAIL:-alice.fictional@example.test}
       DEMO_USER_A_PASSWORD: ${DEMO_USER_A_PASSWORD}
@@ -218,7 +220,6 @@ services:
       MODSEC_RULE_ENGINE: "On"
       EDGE_RATE_LIMIT_RATE: ${EDGE_RATE_LIMIT_RATE:-20r/s}
       EDGE_RATE_LIMIT_BURST: ${EDGE_RATE_LIMIT_BURST:-40}
-      NGINX_ENVSUBST_FILTER: "EDGE_"
     ports:
       - "127.0.0.1:${EDGE_PORT:-8080}:8080"
     depends_on:
@@ -259,7 +260,7 @@ services:
     volumes:
       - grafana_data:/var/lib/grafana
       - ./monitoring/grafana/provisioning:/etc/grafana/provisioning:ro
-      - ./monitoring/grafana/dashboards:/etc/grafana/provisioning/dashboards/json:ro
+      - ./monitoring/grafana/dashboards:/etc/grafana/dashboards:ro
     ports:
       - "127.0.0.1:${GRAFANA_PORT:-3000}:3000"
     depends_on:

@@ -3,12 +3,10 @@ route:
   group_wait: 10s
   group_interval: 30s
   repeat_interval: 1h
-  receiver: "local-log-webhook"
+  receiver: "local-log-only"
 
 receivers:
-  # Default local receiver keeps everything free and self-contained.
-  # Replace with a Slack/Discord/email webhook only using environment secrets if desired.
-  - name: "local-log-webhook"
-    webhook_configs:
-      - url: "http://127.0.0.1:9093/api/v2/alerts"
-        send_resolved: true
+  # Default local receiver keeps everything free and self-contained without a self-POST loop.
+  # Firing alerts remain visible in Alertmanager (/api/v2/alerts) and Grafana.
+  # Replace with a Slack/Discord/email webhook using environment secrets in hosted setups.
+  - name: "local-log-only"

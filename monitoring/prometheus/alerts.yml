@@ -33,7 +33,7 @@ groups:
           description: "Over 5% of API requests returned HTTP 5xx over the last 5 minutes."
 
       - alert: WorkerDown
-        expr: up{job="worker"} == 0 or worker_up == 0
+        expr: up{job="worker"} == 0 or worker_up{service="worker"} == 0
         for: 1m
         labels:
           severity: critical
@@ -43,7 +43,7 @@ groups:
           description: "Prometheus cannot scrape the worker or worker_up is 0 for over 1 minute."
 
       - alert: HighQueueLength
-        expr: job_queue_length{state="waiting"} > 25
+        expr: job_queue_length{service="api",state="waiting"} > 25
         for: 2m
         labels:
           severity: warning
@@ -55,9 +55,9 @@ groups:
       - alert: HighJobFailureRate
         expr: >-
           (
-            sum(rate(jobs_failed_total[10m]))
+            sum(rate(jobs_failed_total{service="worker"}[10m]))
             /
-            clamp_min(sum(rate(jobs_completed_total[10m])) + sum(rate(jobs_failed_total[10m])), 0.01)
+            clamp_min(sum(rate(jobs_completed_total{service="worker"}[10m])) + sum(rate(jobs_failed_total{service="worker"}[10m])), 0.01)
           ) > 0.15
         for: 2m
         labels:

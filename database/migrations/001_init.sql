@@ -1,8 +1,6 @@
 -- 001_init.sql
--- Executed by migrator_role (schema owner).
--- Uses pgcrypto for gen_random_uuid() (available natively in Postgres 13+, kept explicit).
-
-CREATE EXTENSION IF NOT EXISTS pgcrypto;
+-- Executed by migrator_role (schema owner, non-superuser).
+-- Uses PostgreSQL 13+ built-in gen_random_uuid() (no pgcrypto extension required).
 
 -- Users table (fictional test users only)
 CREATE TABLE IF NOT EXISTS users (

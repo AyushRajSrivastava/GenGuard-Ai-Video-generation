@@ -1,5 +1,5 @@
 import http from "node:http";
-import { chromium } from "playwright";
+import { chromium } from "playwright-core";
 
 // Runs an end-to-end Generate flow through the REAL built frontend via the edge proxy.
 // If the frontend bundle points to a broken API URL (like the p.1 fictional incident),
@@ -29,7 +29,11 @@ async function runCheck() {
       throw new Error("SYNTHETIC_USER_EMAIL / SYNTHETIC_USER_PASSWORD missing");
     }
 
-    browser = await chromium.launch({ headless: true });
+    browser = await chromium.launch({
+      headless: true,
+      executablePath: process.env.CHROMIUM_EXECUTABLE_PATH || undefined,
+      args: ["--no-sandbox", "--disable-dev-shm-usage"]
+    });
     const page = await browser.newPage();
 
     const failedApiCalls = [];

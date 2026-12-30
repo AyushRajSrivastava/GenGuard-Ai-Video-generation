@@ -1,3 +1,4 @@
+import { randomBytes } from "node:crypto";
 import { describe, expect, it } from "vitest";
 import express from "express";
 import request from "supertest";
@@ -16,7 +17,7 @@ function makeTestApp(loginLimitMax = 10) {
   const config = loadConfig({
     NODE_ENV: "test",
     LOG_LEVEL: "silent",
-    JWT_SECRET: "test-jwt-secret-at-least-16-chars-long",
+    JWT_SECRET: randomBytes(32).toString("hex"),
     TURNSTILE_MODE: "test-bypass",
     TURNSTILE_REQUIRED: "true",
     LOGIN_RATE_LIMIT_MAX: String(loginLimitMax),
