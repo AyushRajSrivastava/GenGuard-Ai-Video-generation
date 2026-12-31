@@ -87,7 +87,7 @@ jobs:
           docker build -t edxso-frontend:ci ./frontend
           docker build -t edxso-edge:ci ./edge
       - name: BLOCKING — Trivy CRITICAL scan (fixed CVEs fail the build)
-        uses: aquasecurity/trivy-action@0.28.0
+        uses: aquasecurity/trivy-action@v0.36.0
         with:
           image-ref: edxso-api:ci
           severity: CRITICAL
@@ -97,13 +97,13 @@ jobs:
         continue-on-error: true
         run: |
           echo "Full image reports are uploaded when run with Trivy locally or via SARIF."
-      - uses: aquasecurity/trivy-action@0.28.0
+      - uses: aquasecurity/trivy-action@v0.36.0
         continue-on-error: true
         with:
           image-ref: edxso-frontend:ci
           severity: CRITICAL,HIGH
           exit-code: "1"
-      - uses: aquasecurity/trivy-action@0.28.0
+      - uses: aquasecurity/trivy-action@v0.36.0
         continue-on-error: true
         with:
           image-ref: edxso-edge:ci
