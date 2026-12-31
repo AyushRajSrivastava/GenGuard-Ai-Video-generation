@@ -1,0 +1,119 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 560" width="1120" height="560" font-family="Segoe UI, system-ui, sans-serif">
+  <rect width="1120" height="560" fill="#f8fafc"/>
+  <text x="24" y="34" font-size="20" font-weight="700" fill="#0f172a">EDXSO AI Video Studio — System Architecture &amp; Trust Boundaries</text>
+  <text x="24" y="54" font-size="12" fill="#475569">Fictional local-only demo stack (Docker Compose) — only edge:8080 and grafana:3000 bind to 127.0.0.1</text>
+
+  <!-- TB1 Client -->
+  <rect x="20" y="76" width="150" height="250" rx="8" fill="#ffffff" stroke="#94a3b8" stroke-dasharray="5,4"/>
+  <text x="32" y="96" font-size="11" font-weight="700" fill="#475569">CLIENT / PROBE</text>
+  <rect x="34" y="114" width="122" height="72" rx="6" fill="#eff6ff" stroke="#2563eb"/>
+  <text x="95" y="142" text-anchor="middle" font-size="12" font-weight="600" fill="#1e3a8a">Browser / k6</text>
+  <text x="95" y="160" text-anchor="middle" font-size="10" fill="#334155">Authenticated UI</text>
+  <text x="95" y="174" text-anchor="middle" font-size="10" fill="#334155">Turnstile test key</text>
+
+  <rect x="34" y="216" width="122" height="82" rx="6" fill="#fef3c7" stroke="#d97706"/>
+  <text x="95" y="242" text-anchor="middle" font-size="12" font-weight="600" fill="#78350f">Synthetic Check</text>
+  <text x="95" y="260" text-anchor="middle" font-size="10" fill="#78350f">Playwright (60s)</text>
+  <text x="95" y="274" text-anchor="middle" font-size="10" fill="#78350f">Catches wrong API URL</text>
+  <text x="95" y="288" text-anchor="middle" font-size="10" fill="#78350f">in &lt; 5 minutes</text>
+
+  <!-- TB1 Edge -->
+  <rect x="200" y="76" width="160" height="250" rx="8" fill="#ecfdf5" stroke="#059669" stroke-width="1.5"/>
+  <text x="212" y="96" font-size="11" font-weight="700" fill="#065f46">TB1: EDGE WAF</text>
+  <rect x="214" y="130" width="132" height="140" rx="6" fill="#d1fae5" stroke="#059669"/>
+  <text x="280" y="160" text-anchor="middle" font-size="12" font-weight="700" fill="#064e3b">edge (:8080)</text>
+  <text x="280" y="180" text-anchor="middle" font-size="10" fill="#065f46">Nginx + ModSecurity</text>
+  <text x="280" y="196" text-anchor="middle" font-size="10" fill="#065f46">OWASP CRS (PL1)</text>
+  <text x="280" y="212" text-anchor="middle" font-size="10" fill="#065f46">IP rate limit (429)</text>
+  <text x="280" y="228" text-anchor="middle" font-size="10" fill="#065f46">CSP &amp; sec headers</text>
+  <text x="280" y="246" text-anchor="middle" font-size="10" fill="#991b1b">Blocks /metrics (403)</text>
+
+  <!-- TB2 App -->
+  <rect x="390" y="76" width="380" height="250" rx="8" fill="#eff6ff" stroke="#2563eb" stroke-width="1.5"/>
+  <text x="404" y="96" font-size="11" font-weight="700" fill="#1e40af">TB2: APPLICATION LAYER (app_net)</text>
+
+  <rect x="406" y="114" width="150" height="72" rx="6" fill="#ffffff" stroke="#3b82f6"/>
+  <text x="481" y="138" text-anchor="middle" font-size="12" font-weight="700" fill="#1e3a8a">frontend</text>
+  <text x="481" y="155" text-anchor="middle" font-size="10" fill="#334155">React + TS + Vite</text>
+  <text x="481" y="170" text-anchor="middle" font-size="10" fill="#334155">Same-origin /api • No secrets</text>
+
+  <rect x="406" y="206" width="166" height="104" rx="6" fill="#ffffff" stroke="#2563eb"/>
+  <text x="489" y="228" text-anchor="middle" font-size="12" font-weight="700" fill="#1e3a8a">api (Express / TS)</text>
+  <text x="489" y="245" text-anchor="middle" font-size="10" fill="#334155">JWT • RBAC • Argon2id • Zod</text>
+  <text x="489" y="260" text-anchor="middle" font-size="10" fill="#334155">Per-user &amp; login rate limits</text>
+  <text x="489" y="275" text-anchor="middle" font-size="10" fill="#334155">Pino JSON (request_id)</text>
+  <text x="489" y="290" text-anchor="middle" font-size="10" fill="#334155">Prometheus /metrics</text>
+
+  <rect x="596" y="154" width="158" height="122" rx="6" fill="#f5f3ff" stroke="#7c3aed"/>
+  <text x="675" y="178" text-anchor="middle" font-size="12" font-weight="700" fill="#4c1d95">worker (BullMQ / TS)</text>
+  <text x="675" y="196" text-anchor="middle" font-size="10" fill="#4c1d95">Configurable concurrency</text>
+  <text x="675" y="211" text-anchor="middle" font-size="10" fill="#4c1d95">30–90s simulated sleep</text>
+  <text x="675" y="226" text-anchor="middle" font-size="10" fill="#4c1d95">Outbox &amp; stuck sweeper</text>
+  <text x="675" y="241" text-anchor="middle" font-size="10" fill="#4c1d95">Inherits request_id logs</text>
+  <text x="675" y="256" text-anchor="middle" font-size="10" fill="#4c1d95">Prometheus /metrics</text>
+
+  <!-- TB3 Data -->
+  <rect x="802" y="76" width="298" height="250" rx="8" fill="#fef2f2" stroke="#dc2626" stroke-width="1.5"/>
+  <text x="816" y="96" font-size="11" font-weight="700" fill="#991b1b">TB3: PRIVATE DATA (data_net, internal: true)</text>
+
+  <rect x="820" y="114" width="262" height="62" rx="6" fill="#ffffff" stroke="#b91c1c"/>
+  <text x="951" y="138" text-anchor="middle" font-size="12" font-weight="700" fill="#7f1d1d">Redis 7 (auth password)</text>
+  <text x="951" y="156" text-anchor="middle" font-size="10" fill="#7f1d1d">BullMQ queue — jobId = PostgreSQL jobs.id</text>
+
+  <rect x="820" y="188" width="262" height="72" rx="6" fill="#ffffff" stroke="#b91c1c"/>
+  <text x="951" y="210" text-anchor="middle" font-size="12" font-weight="700" fill="#7f1d1d">PostgreSQL 16 (FORCE RLS)</text>
+  <text x="951" y="226" text-anchor="middle" font-size="10" fill="#334155">Roles: migrator_role | api_role | worker_role</text>
+  <text x="951" y="242" text-anchor="middle" font-size="10" fill="#334155">UNIQUE(user_id, idempotency_key) • 1 final outcome</text>
+
+  <rect x="820" y="270" width="262" height="44" rx="6" fill="#fff7ed" stroke="#c2410c"/>
+  <text x="951" y="290" text-anchor="middle" font-size="11" font-weight="700" fill="#9a3412">Private Volume: artifacts_data</text>
+  <text x="951" y="305" text-anchor="middle" font-size="10" fill="#9a3412">API read-only authz download | worker RW</text>
+
+  <!-- TB4 Observability -->
+  <rect x="200" y="362" width="570" height="162" rx="8" fill="#fdf4ff" stroke="#9333ea" stroke-width="1.5"/>
+  <text x="214" y="384" font-size="11" font-weight="700" fill="#6b21a8">TB4: OBSERVABILITY (mon_net — Grafana bound to 127.0.0.1:3000)</text>
+
+  <rect x="220" y="406" width="160" height="86" rx="6" fill="#ffffff" stroke="#9333ea"/>
+  <text x="300" y="434" text-anchor="middle" font-size="12" font-weight="700" fill="#581c87">Prometheus</text>
+  <text x="300" y="452" text-anchor="middle" font-size="10" fill="#475569">Scrapes api, worker,</text>
+  <text x="300" y="466" text-anchor="middle" font-size="10" fill="#475569">synthetic every 15s</text>
+
+  <rect x="405" y="406" width="165" height="86" rx="6" fill="#ffffff" stroke="#9333ea"/>
+  <text x="487" y="434" text-anchor="middle" font-size="12" font-weight="700" fill="#581c87">Alertmanager</text>
+  <text x="487" y="452" text-anchor="middle" font-size="10" fill="#475569">Synthetic &lt;5m • 5xx</text>
+  <text x="487" y="466" text-anchor="middle" font-size="10" fill="#475569">Worker down • Security</text>
+
+  <rect x="595" y="406" width="155" height="86" rx="6" fill="#ffffff" stroke="#9333ea"/>
+  <text x="672" y="434" text-anchor="middle" font-size="12" font-weight="700" fill="#581c87">Grafana (:3000)</text>
+  <text x="672" y="452" text-anchor="middle" font-size="10" fill="#475569">Auto-provisioned</text>
+  <text x="672" y="466" text-anchor="middle" font-size="10" fill="#475569">Ops &amp; security panels</text>
+
+  <!-- TB5 CI/CD -->
+  <rect x="802" y="362" width="298" height="162" rx="8" fill="#f0f9ff" stroke="#0284c7" stroke-width="1.5"/>
+  <text x="816" y="384" font-size="11" font-weight="700" fill="#075985">TB5: CI/CD SECURITY (GitHub Actions)</text>
+  <rect x="820" y="406" width="262" height="96" rx="6" fill="#ffffff" stroke="#0284c7"/>
+  <text x="951" y="430" text-anchor="middle" font-size="11" font-weight="600" fill="#0c4a6e">tsc • vitest • vite build</text>
+  <text x="951" y="448" text-anchor="middle" font-size="11" font-weight="700" fill="#991b1b">bundle-audit: fail on "localhost"</text>
+  <text x="951" y="466" text-anchor="middle" font-size="11" fill="#0c4a6e">npm audit • gitleaks • trivy</text>
+  <text x="951" y="484" text-anchor="middle" font-size="10" fill="#475569">(Optional manual OWASP ZAP baseline)</text>
+
+  <!-- Arrows -->
+  <defs>
+    <marker id="arr" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+      <path d="M0,0 L8,4 L0,8 Z" fill="#334155"/>
+    </marker>
+  </defs>
+  <line x1="156" y1="150" x2="212" y2="178" stroke="#334155" stroke-width="1.5" marker-end="url(#arr)"/>
+  <line x1="156" y1="255" x2="212" y2="232" stroke="#d97706" stroke-width="1.5" marker-end="url(#arr)"/>
+  <line x1="346" y1="172" x2="404" y2="152" stroke="#334155" stroke-width="1.5" marker-end="url(#arr)"/>
+  <line x1="346" y1="226" x2="404" y2="250" stroke="#334155" stroke-width="1.5" marker-end="url(#arr)"/>
+  <line x1="572" y1="238" x2="818" y2="145" stroke="#334155" stroke-width="1.5" marker-end="url(#arr)"/>
+  <line x1="572" y1="262" x2="818" y2="225" stroke="#334155" stroke-width="1.5" marker-end="url(#arr)"/>
+  <line x1="818" y1="158" x2="756" y2="195" stroke="#7c3aed" stroke-width="1.5" marker-end="url(#arr)"/>
+  <line x1="754" y1="228" x2="818" y2="232" stroke="#7c3aed" stroke-width="1.5" marker-end="url(#arr)"/>
+  <line x1="754" y1="252" x2="818" y2="288" stroke="#c2410c" stroke-width="1.5" marker-end="url(#arr)"/>
+  <line x1="380" y1="449" x2="403" y2="449" stroke="#9333ea" stroke-width="1.5" marker-end="url(#arr)"/>
+  <line x1="595" y1="449" x2="572" y2="449" stroke="#9333ea" stroke-width="1.5" stroke-dasharray="4,3"/>
+  <line x1="489" y1="312" x2="310" y2="404" stroke="#9333ea" stroke-width="1.3" stroke-dasharray="4,3" marker-end="url(#arr)"/>
+  <line x1="650" y1="278" x2="340" y2="404" stroke="#9333ea" stroke-width="1.3" stroke-dasharray="4,3" marker-end="url(#arr)"/>
+</svg>

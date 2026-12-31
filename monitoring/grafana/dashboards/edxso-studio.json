@@ -1,0 +1,120 @@
+{
+  "uid": "edxso-studio-overview",
+  "title": "EDXSO AI Studio — Operations & Security",
+  "tags": ["edxso", "devops", "security"],
+  "timezone": "browser",
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "10s",
+  "time": { "from": "now-30m", "to": "now" },
+  "panels": [
+    {
+      "id": 1,
+      "type": "stat",
+      "title": "Synthetic Generate Check (1=OK, 0=FAIL)",
+      "gridPos": { "h": 4, "w": 6, "x": 0, "y": 0 },
+      "targets": [{ "expr": "synthetic_generate_success", "refId": "A" }],
+      "fieldConfig": {
+        "defaults": {
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "red", "value": null },
+              { "color": "green", "value": 1 }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": 2,
+      "type": "stat",
+      "title": "Worker Health (1=UP, 0=DOWN)",
+      "gridPos": { "h": 4, "w": 6, "x": 6, "y": 0 },
+      "targets": [{ "expr": "worker_up{service=\"worker\"}", "refId": "A" }],
+      "fieldConfig": {
+        "defaults": {
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "red", "value": null },
+              { "color": "green", "value": 1 }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": 3,
+      "type": "stat",
+      "title": "Waiting Queue Length",
+      "gridPos": { "h": 4, "w": 6, "x": 12, "y": 0 },
+      "targets": [{ "expr": "job_queue_length{service=\"api\",state=\"waiting\"}", "refId": "A" }]
+    },
+    {
+      "id": 4,
+      "type": "stat",
+      "title": "Rate Limit Hits (5m)",
+      "gridPos": { "h": 4, "w": 6, "x": 18, "y": 0 },
+      "targets": [{ "expr": "sum(increase(rate_limit_hits_total[5m])) or vector(0)", "refId": "A" }]
+    },
+    {
+      "id": 5,
+      "type": "timeseries",
+      "title": "HTTP Request Rate (req/s) by Status",
+      "gridPos": { "h": 7, "w": 12, "x": 0, "y": 4 },
+      "targets": [
+        { "expr": "sum by (status_code) (rate(http_requests_total{service=\"api\"}[1m]))", "legendFormat": "HTTP {{status_code}}", "refId": "A" }
+      ]
+    },
+    {
+      "id": 6,
+      "type": "timeseries",
+      "title": "API Response Time p95 (seconds)",
+      "gridPos": { "h": 7, "w": 12, "x": 12, "y": 4 },
+      "targets": [
+        { "expr": "histogram_quantile(0.95, sum by (le) (rate(http_request_duration_seconds_bucket{service=\"api\"}[5m])))", "legendFormat": "p95 latency", "refId": "A" }
+      ]
+    },
+    {
+      "id": 7,
+      "type": "timeseries",
+      "title": "BullMQ Queue Length by State",
+      "gridPos": { "h": 7, "w": 12, "x": 0, "y": 11 },
+      "targets": [
+        { "expr": "job_queue_length{service=\"api\"}", "legendFormat": "{{state}}", "refId": "A" }
+      ]
+    },
+    {
+      "id": 8,
+      "type": "timeseries",
+      "title": "Job Completions vs Failures (rate/m)",
+      "gridPos": { "h": 7, "w": 12, "x": 12, "y": 11 },
+      "targets": [
+        { "expr": "rate(jobs_completed_total{service=\"worker\"}[5m]) * 60", "legendFormat": "completed/min", "refId": "A" },
+        { "expr": "rate(jobs_failed_total{service=\"worker\"}[5m]) * 60", "legendFormat": "failed/min", "refId": "B" }
+      ]
+    },
+    {
+      "id": 9,
+      "type": "timeseries",
+      "title": "Auth Failures (401/403) & Rate Limit Hits",
+      "gridPos": { "h": 7, "w": 12, "x": 0, "y": 18 },
+      "targets": [
+        { "expr": "sum(increase(auth_failures_total[5m])) or vector(0)", "legendFormat": "401/403 (5m)", "refId": "A" },
+        { "expr": "sum(increase(rate_limit_hits_total[5m])) or vector(0)", "legendFormat": "429 (5m)", "refId": "B" }
+      ]
+    },
+    {
+      "id": 10,
+      "type": "timeseries",
+      "title": "Credits Reserved / Charged / Released",
+      "gridPos": { "h": 7, "w": 12, "x": 12, "y": 18 },
+      "targets": [
+        { "expr": "credits_reserved_total{service=\"api\"}", "legendFormat": "reserved", "refId": "A" },
+        { "expr": "credits_charged_total{service=\"worker\"}", "legendFormat": "charged", "refId": "B" },
+        { "expr": "credits_released_total{service=\"worker\"}", "legendFormat": "released", "refId": "C" }
+      ]
+    }
+  ]
+}

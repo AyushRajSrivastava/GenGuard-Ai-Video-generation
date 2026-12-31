@@ -1,0 +1,101 @@
+groups:
+  # --- Operational alerts (Task 3) ---
+  - name: edxso_operational_alerts
+    rules:
+      # Detects the fictional p.1 incident (frontend calling http://localhost:8000/api)
+      # within ~2-3 minutes (well inside the 5-minute requirement).
+      - alert: SyntheticGenerateFailed
+        expr: synthetic_generate_success == 0 or absent(synthetic_generate_success)
+        for: 1m
+        labels:
+          severity: critical
+          category: incident_detection
+        annotations:
+          summary: "Synthetic end-to-end Generate check failed"
+          description: >-
+            The synthetic check running Generate through the real frontend has failed
+            (or stopped reporting) for over 1 minute. Check frontend API URL, edge proxy,
+            and API health immediately.
+
+      - alert: HighApiErrorRate
+        expr: >-
+          (
+            sum(rate(http_requests_total{service="api",status_code=~"5.."}[5m]))
+            /
+            clamp_min(sum(rate(http_requests_total{service="api"}[5m])), 0.01)
+          ) > 0.05
+        for: 2m
+        labels:
+          severity: critical
+          category: availability
+        annotations:
+          summary: "API 5xx error rate exceeds 5%"
+          description: "Over 5% of API requests returned HTTP 5xx over the last 5 minutes."
+
+      - alert: WorkerDown
+        expr: up{job="worker"} == 0 or worker_up{service="worker"} == 0
+        for: 1m
+        labels:
+          severity: critical
+          category: availability
+        annotations:
+          summary: "Background worker is unavailable"
+          description: "Prometheus cannot scrape the worker or worker_up is 0 for over 1 minute."
+
+      - alert: HighQueueLength
+        expr: job_queue_length{service="api",state="waiting"} > 25
+        for: 2m
+        labels:
+          severity: warning
+          category: capacity
+        annotations:
+          summary: "Generation queue backlog is high"
+          description: "More than 25 jobs have been waiting in BullMQ for over 2 minutes."
+
+      - alert: HighJobFailureRate
+        expr: >-
+          (
+            sum(rate(jobs_failed_total{service="worker"}[10m]))
+            /
+            clamp_min(sum(rate(jobs_completed_total{service="worker"}[10m])) + sum(rate(jobs_failed_total{service="worker"}[10m])), 0.01)
+          ) > 0.15
+        for: 2m
+        labels:
+          severity: warning
+          category: reliability
+        annotations:
+          summary: "Job failure rate exceeds 15%"
+          description: "More than 15% of finished jobs failed terminally in the last 10 minutes."
+
+  # --- Security alerts (Task 7) ---
+  - name: edxso_security_alerts
+    rules:
+      - alert: RepeatedAuthzFailures
+        expr: sum(increase(auth_failures_total[5m])) >= 10
+        for: 30s
+        labels:
+          severity: warning
+          category: security
+        annotations:
+          summary: "Repeated authentication or authorization failures detected"
+          description: "10 or more 401/403 responses occurred within 5 minutes. Possible brute-force or IDOR probing."
+
+      - alert: AbnormalApiRateOr429Spike
+        expr: sum(increase(rate_limit_hits_total[5m])) >= 10
+        for: 30s
+        labels:
+          severity: warning
+          category: security
+        annotations:
+          summary: "Abnormal request volume / rate-limit spike detected"
+          description: "10 or more requests were rate-limited in 5 minutes. Possible scraping or abusive traffic."
+
+      - alert: UnexpectedAdminActivity
+        expr: sum(increase(admin_requests_total{status_code=~"401|403"}[5m])) >= 3
+        for: 0s
+        labels:
+          severity: critical
+          category: security
+        annotations:
+          summary: "Unauthorized admin endpoint access attempts detected"
+          description: "3 or more unauthorized/forbidden requests hit /api/admin/* within 5 minutes."

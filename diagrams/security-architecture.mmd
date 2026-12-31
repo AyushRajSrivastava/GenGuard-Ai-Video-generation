@@ -1,0 +1,39 @@
+flowchart LR
+  subgraph Assets["Key Assets"]
+    A1["API &amp; Auth"]
+    A2["PostgreSQL (Jobs &amp; Ledger)"]
+    A3["Frontend Bundle &amp; Prompts"]
+    A4["Private Artifacts &amp; Secrets"]
+  end
+
+  subgraph Threats["Primary Threats"]
+    T1["Brute force &amp; Scraping"]
+    T2["Cross-user IDOR / PrivEsc"]
+    T3["Secret / localhost leak"]
+    T4["Double-charge / lost credits"]
+    T5["Injection / XSS probes"]
+  end
+
+  subgraph Controls["Layered Controls"]
+    C1["Edge: ModSecurity + CRS<br/>Rate limits + Turnstile test"]
+    C2["App: JWT • RBAC • Argon2id<br/>Ownership check • Zod"]
+    C3["DB: 3 non-owner roles<br/>FORCE RLS • SET LOCAL"]
+    C4["Ledger: Outbox + sweeper<br/>Unique idemp • 1 final row"]
+    C5["CI: bundle-audit • gitleaks<br/>npm audit • trivy"]
+  end
+
+  subgraph Evidence["Verifiable Evidence"]
+    E1["vuln-before.json / vuln-after.json"]
+    E2["vitest 9/9 passed"]
+    E3["bundle-audit PASS (0 findings)"]
+    E4["npm audit log (F-003..F-005)"]
+    E5["Pending Docker: test-rls.sql,<br/>WAF 403, scraping 429, k6"]
+  end
+
+  A1 --> T1 --> C1 --> E5
+  A1 --> T5 --> C1
+  A2 --> T2 --> C2 --> E1
+  A2 --> T2 --> C3 --> E5
+  A2 --> T4 --> C4 --> E2
+  A3 --> T3 --> C5 --> E3
+  A4 --> T3 --> C5 --> E4

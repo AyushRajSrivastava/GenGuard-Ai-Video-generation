@@ -1,0 +1,16 @@
+node_modules
+**/node_modules
+dist
+**/dist
+.git
+.env
+.env.*
+!.env.example
+docs/assignment.pdf
+docs/spec.md
+coverage
+**/coverage
+*.log
+artifacts-data
+pgdata
+redisdata

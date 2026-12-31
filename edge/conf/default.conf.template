@@ -1,0 +1,48 @@
+# Edge Nginx + ModSecurity reverse proxy template.
+# Rates are parameterized so docker-compose.loadtest.yml can explicitly raise
+# the shared-IP limit during 50-VU single-IP load tests while documenting it.
+
+limit_req_zone $binary_remote_addr zone=edge_api_limit:10m rate=${EDGE_RATE_LIMIT_RATE};
+limit_req_status 429;
+
+server {
+  listen 8080;
+  server_name _;
+
+  server_tokens off;
+  # ModSecurity + OWASP CRS rules are enabled globally by the base image's
+  # /etc/nginx/conf.d/modsecurity.conf (referencing /etc/modsecurity.d/setup.conf).
+
+  add_header X-Content-Type-Options "nosniff" always;
+  add_header X-Frame-Options "DENY" always;
+  add_header Referrer-Policy "strict-origin-when-cross-origin" always;
+  add_header Permissions-Policy "camera=(), microphone=(), geolocation=()" always;
+  add_header Content-Security-Policy "default-src 'self'; script-src 'self' https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline'; connect-src 'self' https://challenges.cloudflare.com; img-src 'self' data: blob:" always;
+
+  # Never expose Prometheus /metrics publicly through the edge container.
+  location = /metrics {
+    return 403;
+  }
+
+  location /api/ {
+    limit_req zone=edge_api_limit burst=${EDGE_RATE_LIMIT_BURST} nodelay;
+
+    proxy_pass http://api:4000;
+    proxy_http_version 1.1;
+    proxy_set_header Host $host;
+    proxy_set_header X-Real-IP $remote_addr;
+    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    proxy_set_header X-Forwarded-Proto $scheme;
+    proxy_set_header X-Request-Id $http_x_request_id;
+    proxy_read_timeout 30s;
+  }
+
+  location / {
+    proxy_pass http://frontend:8080;
+    proxy_http_version 1.1;
+    proxy_set_header Host $host;
+    proxy_set_header X-Real-IP $remote_addr;
+    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    proxy_set_header X-Forwarded-Proto $scheme;
+  }
+}

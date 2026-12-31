@@ -1,0 +1,48 @@
+flowchart LR
+  subgraph TB0["Untrusted Client & Synthetic Probe"]
+    U["Browser / curl / k6<br/>(50 fictional users)"]
+    S["Synthetic Check<br/>(Playwright, every 60s)"]
+  end
+
+  subgraph TB1["TB1: Edge Security"]
+    E["edge: Nginx + ModSecurity<br/>+ OWASP CRS (PL1)<br/>Rate limits • Headers"]
+  end
+
+  subgraph TB2["TB2: Application Layer (app_net)"]
+    FE["frontend<br/>React + Vite static build<br/>No secrets • /api base"]
+    API["api (Node/TS/Express)<br/>JWT • RBAC • Zod • Argon2<br/>Per-user limit • Turnstile test<br/>Pino request_id • /metrics"]
+    W["worker (Node/TS/BullMQ)<br/>Concurrency & 30-90s sim<br/>Outbox & stuck-job sweeper<br/>Pino request_id • /metrics"]
+  end
+
+  subgraph TB3["TB3: Private Data Layer (data_net, internal: true)"]
+    R[("Redis 7<br/>BullMQ queue<br/>jobId = jobs.id")]
+    DB[("PostgreSQL 16<br/>3 roles • FORCE RLS<br/>Outbox & credit ledger")]
+    VOL[("Private Volume<br/>artifacts_data<br/>manifest JSON")]
+  end
+
+  subgraph TB4["TB4: Observability (mon_net)"]
+    P["Prometheus<br/>scrapes every 15s"]
+    AM["Alertmanager<br/>Op + Synthetic + Sec alerts"]
+    G["Grafana<br/>127.0.0.1:3000<br/>Provisioned dashboard"]
+  end
+
+  subgraph TB5["TB5: CI/CD Security (GitHub Actions)"]
+    CI["tsc • vitest • localhost gate<br/>npm audit • gitleaks • trivy"]
+  end
+
+  U -->|"HTTP :8080"| E
+  S -->|"Real UI flow"| E
+  E -->|"/"| FE
+  E -->|"/api/*"| API
+  API -->|"SET LOCAL tx (api_role)"| DB
+  API -->|"Best-effort enqueue"| R
+  API -.->|"RO download + authz"| VOL
+  R -->|"Job + request_id"| W
+  W -->|"Claim/charge/release (worker_role)"| DB
+  W -->|"RW manifest"| VOL
+  P --> API
+  P --> W
+  P --> S
+  P --> AM
+  G --> P
+  CI -.->|"Gates release"| E

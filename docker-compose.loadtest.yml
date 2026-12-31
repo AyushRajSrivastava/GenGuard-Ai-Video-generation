@@ -1,0 +1,27 @@
+# Load-test override for 50 concurrent k6 users sharing ONE local IP (127.0.0.1).
+# Usage:
+#   docker compose -f docker-compose.yml -f docker-compose.loadtest.yml up -d --build
+#
+# Per-user generation limits STAY ACTIVE (10 req/min/user) so each synthetic account
+# is still individually constrained; only shared-IP limits are raised for single-IP testing.
+# NEVER apply this override in production.
+
+services:
+  edge:
+    environment:
+      EDGE_RATE_LIMIT_RATE: "200r/s"
+      EDGE_RATE_LIMIT_BURST: "400"
+
+  api:
+    environment:
+      API_IP_RATE_LIMIT_MAX: "2000"
+      LOGIN_RATE_LIMIT_MAX: "500"
+      # Tune WORKER_CONCURRENCY during before/after comparison runs:
+      # e.g. baseline=2, tuned=10 (keep SIM_DURATION_MIN_MS=30000, MAX_MS=90000).
+      GENERATE_USER_RATE_LIMIT_MAX: "10"
+
+  worker:
+    environment:
+      WORKER_CONCURRENCY: "${LOADTEST_WORKER_CONCURRENCY:-2}"
+      SIM_DURATION_MIN_MS: "30000"
+      SIM_DURATION_MAX_MS: "90000"
