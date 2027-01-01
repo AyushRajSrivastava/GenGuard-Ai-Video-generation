@@ -22,6 +22,7 @@ RUN groupadd -r app && useradd -r -g app -d /app -s /usr/sbin/nologin app \
 
 COPY package.json package-lock.json* ./
 RUN npm ci --omit=dev || npm install --omit=dev
+RUN rm -rf /usr/local/lib/node_modules/npm /usr/local/bin/npm /usr/local/bin/npx
 
 COPY --from=builder /app/dist ./dist
 COPY --from=builder /app/node_modules/argon2 ./node_modules/argon2
@@ -29,3 +30,6 @@ COPY --from=builder /app/node_modules/argon2 ./node_modules/argon2
 USER app
 EXPOSE 4000
 CMD ["node", "dist/server.js"]
+
+
+
